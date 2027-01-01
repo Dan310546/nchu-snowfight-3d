@@ -258,19 +258,19 @@
       <span><span class="key-cap">Tab</span> 分數</span>
     </div>
 
-    <!-- 右下角：R 做雪球 / G 巨鵝冰彈 / 雪球（手機橫向由專用觸控按鈕接管，避免重疊） -->
+    <!-- 右下角：G 巨鵝冰彈 / R 做雪球 / 雪球（互換位置避免誤觸；手機橫向由專用觸控按鈕接管） -->
     <div id="hud-desktop-skills" class="fixed bottom-14 sm:bottom-4 right-3 flex items-end gap-2">
-      <div class="glass-dark rounded-2xl w-14 h-14 flex flex-col items-center justify-center text-white relative">
-        <span class="text-lg leading-none">❄️</span>
-        <span class="text-[10px] font-bold text-sky-200 mt-0.5 whitespace-nowrap">做雪球</span>
-        <span class="absolute -bottom-1.5 right-1 key-cap !text-[9px] !px-1">R</span>
-      </div>
       <div id="skill-duck" class="glass-dark rounded-2xl min-w-[74px] h-14 px-2 flex flex-col items-center justify-center text-white relative">
         <span class="text-base leading-none">🦢</span>
         <span class="text-[9px] font-black text-white/95 leading-tight whitespace-nowrap">巨鵝冰彈</span>
         <span class="text-[9px] font-bold text-amber-200 leading-tight whitespace-nowrap" id="duck-cd-text">就緒</span>
         <span class="absolute top-1 right-1 bg-amber-400 text-slate-900 text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center" id="duck-badge">1</span>
         <span class="absolute -bottom-1.5 right-1 key-cap !text-[9px] !px-1">G</span>
+      </div>
+      <div class="glass-dark rounded-2xl w-14 h-14 flex flex-col items-center justify-center text-white relative">
+        <span class="text-lg leading-none">❄️</span>
+        <span class="text-[10px] font-bold text-sky-200 mt-0.5 whitespace-nowrap">做雪球</span>
+        <span class="absolute -bottom-1.5 right-1 key-cap !text-[9px] !px-1">R</span>
       </div>
       <div class="glass-dark rounded-2xl px-3.5 h-16 flex items-center gap-2.5 text-white shadow-lg">
         <div class="w-9 h-9 rounded-full bg-white/90 flex items-center justify-center text-xl shadow-inner" id="charge-ring">
@@ -307,8 +307,8 @@
             <button id="btn-m-crouch" class="touch-btn w-11 h-11 rounded-full text-[11px] font-black flex flex-col items-center justify-center leading-none">⬇️<span class="text-[9px] mt-0.5">蹲滑</span></button>
           </div>
           <div class="flex items-center gap-2">
-            <button id="btn-m-pack" class="touch-btn w-14 h-14 rounded-2xl text-xs font-black flex flex-col items-center justify-center leading-tight">❄️<span class="text-[10px] text-sky-200">做雪球</span></button>
             <button id="btn-m-goose" class="touch-btn w-14 h-14 rounded-2xl text-xs font-black flex flex-col items-center justify-center leading-tight border-amber-300/60">🦢<span class="text-[9px] text-amber-200" id="m-goose-cd">巨鵝</span></button>
+            <button id="btn-m-pack" class="touch-btn w-14 h-14 rounded-2xl text-xs font-black flex flex-col items-center justify-center leading-tight">❄️<span class="text-[10px] text-sky-200">做雪球</span></button>
           </div>
         </div>
         <div class="flex flex-col items-center gap-2">
@@ -423,6 +423,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=20270101_1643"></script>
+  <script type="module" src="./game.js?v=20270101_1646"></script>
 </body>
 </html>

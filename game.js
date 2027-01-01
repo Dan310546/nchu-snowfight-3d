@@ -6274,6 +6274,44 @@ document.addEventListener('pointerlockchange', () => {
   document.getElementById('lock-hint').classList.toggle('hidden', gameState !== 'playing' || pointerLocked || fullMapOpen);
 });
 
+function tryEnterMobileFullscreen() {
+  if (!touchUiActive) return;
+  try {
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+      const p = req.call(el);
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          try { screen.orientation?.lock?.('landscape').catch?.(() => {}); } catch (_) {}
+        }).catch(() => {});
+      }
+    } else {
+      try { screen.orientation?.lock?.('landscape').catch?.(() => {}); } catch (_) {}
+    }
+  } catch (_) {}
+}
+
+function toggleFullscreen() {
+  try {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) {
+        const p = req.call(el);
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            if (touchUiActive) try { screen.orientation?.lock?.('landscape').catch?.(() => {}); } catch (_) {}
+          }).catch(() => {});
+        }
+      }
+    } else {
+      const ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) ex.call(document);
+    }
+  } catch (_) {}
+}
+
 function safeRequestPointerLock() {
   if (touchUiActive) return;
   try {
@@ -6711,6 +6749,7 @@ function pickBaseTacticalWaypoint(team) {
 
 function startMatch() {
   sfx.unlock();
+  tryEnterMobileFullscreen();
   sfx.setMode('battle');
   sfx.playMatchStart();
   resetMatch();
@@ -6818,6 +6857,10 @@ document.getElementById('btn-hud-bgm').addEventListener('click', () => {
   const m = sfx.toggleBgm();
   syncBgmButtons(m);
   sfx.playClick();
+});
+document.getElementById('btn-hud-fs')?.addEventListener('click', () => {
+  sfx.playClick();
+  toggleFullscreen();
 });
 document.getElementById('btn-bgm').addEventListener('click', () => {
   sfx.unlock();

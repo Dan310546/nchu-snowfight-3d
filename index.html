@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>興大雪戰 NCHU CAMPUS SNOWFIGHT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background: #246fd9;
+    }
+    #game-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+      touch-action: none;
+    }
+    .touch-btn {
+      touch-action: none;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);
+      transition: transform 0.08s ease, background 0.1s ease;
+    }
+    .touch-btn:active, .touch-btn.active {
+      transform: scale(0.92);
+      background: rgba(56, 189, 248, 0.62);
+    }
+    @media (max-height: 500px) and (pointer: coarse) {
+      #title-screen h1 { font-size: 1.5rem; line-height: 1.1; }
+      #btn-start { padding: 0.55rem 1.8rem; font-size: 1.05rem; }
+      #zone-cards { max-height: 30vh; overflow-y: auto; padding: 2px; }
+      #hud-bars { bottom: auto; top: 3.35rem; left: 0.75rem; width: 10.5rem; padding: 0.4rem 0.65rem; }
+      #hud-desktop-skills { display: none !important; }
+    }
+    .glass-dark {
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .glass-light {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 12px 32px rgba(15, 35, 70, 0.24);
+    }
+    .zone-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 8px 20px rgba(15, 35, 70, 0.2);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .zone-card:hover { transform: translateY(-4px); }
+    .zone-card.selected {
+      border-color: #2589ff;
+      box-shadow: 0 0 0 3px rgba(37, 137, 255, 0.45), 0 12px 26px rgba(15, 35, 70, 0.3);
+      transform: translateY(-4px);
+    }
+    .key-cap {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.95);
+      color: #0f172a;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+      line-height: 1.35;
+    }
+    #frost-vignette {
+      pointer-events: none;
+      position: fixed; inset: 0;
+      background: radial-gradient(circle, rgba(186,230,253,0) 50%, rgba(125,211,252,0.58) 86%, rgba(56,189,248,0.88) 100%);
+      opacity: 0;
+      transition: opacity 0.12s ease-out;
+      z-index: 15;
+    }
+    .crosshair-line {
+      position: absolute; background: rgba(255,255,255,0.94);
+      box-shadow: 0 0 3px rgba(0,0,0,0.65);
+      transition: transform 0.12s ease;
+    }
+    #hitmarker {
+      position: fixed; left: 50%; top: 50%; width: 28px; height: 28px;
+      transform: translate(-50%, -50%) rotate(45deg);
+      pointer-events: none; opacity: 0; transition: opacity 0.08s ease;
+      z-index: 18;
+    }
+    .btn-start-glass {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.80) 0%, rgba(185, 28, 28, 0.84) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 0 0 4px rgba(220, 38, 38, 0.24),
+        0 6px 0 rgba(127, 29, 29, 0.82),
+        0 18px 38px rgba(15, 23, 42, 0.45);
+      text-shadow: 0 2px 6px rgba(127, 29, 29, 0.72);
+      animation: startPulse 2.8s ease-in-out infinite;
+    }
+    .btn-start-glass:hover {
+      background: linear-gradient(180deg, rgba(248, 113, 113, 0.86) 0%, rgba(220, 38, 38, 0.88) 100%);
+      transform: translateY(-2px);
+    }
+    .btn-start-glass:active {
+      transform: translateY(3px);
+    }
+    .btn-start-glass::after {
+      content: '';
+      position: absolute;
+      top: -20%; left: -70%;
+      width: 48%; height: 140%;
+      background: linear-gradient(105deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.48) 50%, rgba(255,255,255,0) 100%);
+      transform: skewX(-22deg);
+      animation: startShimmer 3.0s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes startShimmer {
+      0%, 55% { left: -70%; }
+      100%    { left: 135%; }
+    }
+    @keyframes startPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 0 4px rgba(220, 38, 38, 0.24),
+          0 6px 0 rgba(127, 29, 29, 0.82),
+          0 18px 38px rgba(15, 23, 42, 0.45);
+      }
+      50% {
+        box-shadow:
+          0 0 0 8px rgba(255, 255, 255, 0.30),
+          0 6px 0 rgba(127, 29, 29, 0.82),
+          0 20px 44px rgba(220, 38, 38, 0.52);
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="frost-vignette"></div>
+
+  <!-- 準星與命中回饋 -->
+  <div id="crosshair" class="hidden fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-20">
+    <div id="ch-dot" class="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_4px_rgba(0,0,0,0.8)]"></div>
+    <div id="ch-top" class="crosshair-line w-[2px] h-2.5 left-1/2 -translate-x-1/2 -top-4"></div>
+    <div id="ch-bot" class="crosshair-line w-[2px] h-2.5 left-1/2 -translate-x-1/2 top-2"></div>
+    <div id="ch-left" class="crosshair-line h-[2px] w-2.5 top-1/2 -translate-y-1/2 -left-4"></div>
+    <div id="ch-right" class="crosshair-line h-[2px] w-2.5 top-1/2 -translate-y-1/2 left-2"></div>
+  </div>
+  <div id="hitmarker">
+    <div class="absolute left-1/2 top-0 -translate-x-1/2 w-[3px] h-2.5 bg-amber-300 shadow"></div>
+    <div class="absolute left-1/2 bottom-0 -translate-x-1/2 w-[3px] h-2.5 bg-amber-300 shadow"></div>
+    <div class="absolute top-1/2 left-0 -translate-y-1/2 h-[3px] w-2.5 bg-amber-300 shadow"></div>
+    <div class="absolute top-1/2 right-0 -translate-y-1/2 h-[3px] w-2.5 bg-amber-300 shadow"></div>
+  </div>
+  <!-- 受擊方向指示弧（雪球或霸王鵝從任何方位偷襲時顯示方向紅弧） -->
+  <div id="hit-dir-layer" class="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[260px] h-[260px] pointer-events-none z-20"></div>
+
+  <!-- 擊殺/系統提示 -->
+  <div id="kill-feed" class="hidden fixed top-20 left-3 z-20 flex flex-col gap-1 pointer-events-none"></div>
+
+  <!-- 遊戲中 HUD -->
+  <div id="hud" class="hidden fixed inset-0 pointer-events-none z-20">
+    <!-- 左上角：暫停鈕 + 配樂鈕 + 目前校園地標 -->
+    <div class="fixed top-3 left-3 flex items-center gap-2">
+      <button id="btn-pause" class="pointer-events-auto w-10 h-10 rounded-full glass-dark text-white font-black text-sm flex items-center justify-center hover:bg-slate-900/75 transition">
+        ||
+      </button>
+      <button id="btn-hud-bgm" title="開關背景配樂" class="pointer-events-auto w-10 h-10 rounded-full glass-dark text-white text-base flex items-center justify-center hover:bg-slate-900/75 transition">
+        🎵
+      </button>
+      <div class="glass-dark rounded-full px-3.5 h-10 flex items-center gap-1.5 text-white text-xs font-bold shadow-lg">
+        <span>📍</span>
+        <span id="location-text">中興湖畔</span>
+      </div>
+    </div>
+
+    <!-- 正上方：藍橘比分 + 倒數 -->
+    <div class="fixed top-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+      <div class="bg-[#7c3aed] text-white font-black text-xl sm:text-2xl min-w-[48px] h-11 rounded-xl flex items-center justify-center shadow-lg border border-white/30" id="score-blue">0</div>
+      <div class="glass-dark text-white rounded-xl px-4 h-11 flex flex-col items-center justify-center shadow-lg">
+        <div class="text-sm sm:text-base font-black leading-none tracking-wider" id="timer-text">05:00</div>
+        <div class="text-[10px] font-bold text-sky-200 leading-tight mt-0.5" id="hud-mode-text">8v8 · 普通 · 先到 30 分</div>
+      </div>
+      <div class="bg-[#e11d48] text-white font-black text-xl sm:text-2xl min-w-[48px] h-11 rounded-xl flex items-center justify-center shadow-lg border border-white/30" id="score-orange">0</div>
+    </div>
+
+    <!-- 右上角：即時真實校園雷達小地圖 -->
+    <div class="fixed top-3 right-3 flex flex-col items-end gap-1.5">
+      <div class="rounded-2xl overflow-hidden shadow-xl border-2 border-white/80 bg-sky-100/95 relative">
+        <canvas id="minimap" width="164" height="164" class="block w-[124px] h-[124px] sm:w-[164px] sm:h-[164px]"></canvas>
+        <div class="absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-black text-slate-700 bg-white/75 px-1.5 rounded">N 北</div>
+      </div>
+      <button id="btn-fullmap" class="pointer-events-auto glass-dark text-white text-[11px] font-bold px-2.5 py-1 rounded-full hover:bg-slate-900/80 transition">
+        <span class="key-cap !text-[9px] !px-1 mr-1">M</span>全校地圖
+      </button>
+    </div>
+
+    <!-- 左下角：保暖與體力（手機橫向自動移至左上避免與搖桿重疊） -->
+    <div id="hud-bars" class="fixed bottom-14 sm:bottom-4 left-3 glass-dark rounded-2xl px-3.5 py-2.5 w-48 sm:w-56 text-white shadow-lg">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-[11px] font-bold text-sky-100 w-8 shrink-0">保暖</span>
+        <div class="flex-1 h-2.5 rounded-full bg-slate-900/70 overflow-hidden">
+          <div id="bar-warmth" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-teal-300 transition-all duration-100" style="width:100%"></div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-bold text-amber-100 w-8 shrink-0">體力</span>
+        <div class="flex-1 h-2.5 rounded-full bg-slate-900/70 overflow-hidden">
+          <div id="bar-stamina" class="h-full rounded-full bg-gradient-to-r from-amber-300 to-white transition-all duration-75" style="width:100%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 溫暖店家／主堡回溫提示膠囊 -->
+    <div id="warmth-shop-pill" class="hidden fixed bottom-16 lg:bottom-14 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-amber-500/85 backdrop-blur-md border border-amber-200/70 text-white text-xs font-black shadow-lg tracking-wide whitespace-nowrap">
+      ☕ 正在取暖回溫中...
+    </div>
+
+    <!-- 正下方中央：按鍵提示列 -->
+    <div class="fixed bottom-2.5 left-1/2 -translate-x-1/2 hidden lg:flex items-center gap-2 glass-dark rounded-full px-4 py-1.5 text-[11px] font-bold text-white/95 whitespace-nowrap">
+      <span><span class="key-cap">WASD</span> 走</span>
+      <span><span class="key-cap">Shift</span> 跑</span>
+      <span><span class="key-cap">左鍵</span> 丟·蓄力</span>
+      <span><span class="key-cap">右鍵</span> 瞄準</span>
+      <span><span class="key-cap">Space</span> 跳</span>
+      <span><span class="key-cap">C</span> 滑鏟</span>
+      <span><span class="key-cap">Q</span> 閃避</span>
+      <span><span class="key-cap">V</span> 視角</span>
+      <span><span class="key-cap">M</span> 地圖</span>
+      <span><span class="key-cap">Tab</span> 分數</span>
+    </div>
+
+    <!-- 右下角：R 做雪球 / G 巨鵝冰彈 / 雪球（手機橫向由專用觸控按鈕接管，避免重疊） -->
+    <div id="hud-desktop-skills" class="fixed bottom-14 sm:bottom-4 right-3 flex items-end gap-2">
+      <div class="glass-dark rounded-2xl w-14 h-14 flex flex-col items-center justify-center text-white relative">
+        <span class="text-lg leading-none">❄️</span>
+        <span class="text-[10px] font-bold text-sky-200 mt-0.5 whitespace-nowrap">做雪球</span>
+        <span class="absolute -bottom-1.5 right-1 key-cap !text-[9px] !px-1">R</span>
+      </div>
+      <div id="skill-duck" class="glass-dark rounded-2xl min-w-[74px] h-14 px-2 flex flex-col items-center justify-center text-white relative">
+        <span class="text-base leading-none">🦢</span>
+        <span class="text-[9px] font-black text-white/95 leading-tight whitespace-nowrap">巨鵝冰彈</span>
+        <span class="text-[9px] font-bold text-amber-200 leading-tight whitespace-nowrap" id="duck-cd-text">就緒</span>
+        <span class="absolute top-1 right-1 bg-amber-400 text-slate-900 text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center" id="duck-badge">1</span>
+        <span class="absolute -bottom-1.5 right-1 key-cap !text-[9px] !px-1">G</span>
+      </div>
+      <div class="glass-dark rounded-2xl px-3.5 h-16 flex items-center gap-2.5 text-white shadow-lg">
+        <div class="w-9 h-9 rounded-full bg-white/90 flex items-center justify-center text-xl shadow-inner" id="charge-ring">
+          ⚪
+        </div>
+        <div>
+          <div class="text-[10px] font-bold text-sky-200 leading-none mb-1" id="ammo-state-text">雪球</div>
+          <div class="text-lg font-black leading-none tracking-tight"><span id="ammo-cur">5</span><span class="text-xs text-white/65"> / 5</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 視角鎖定提示 -->
+    <div id="lock-hint" class="hidden fixed top-16 left-1/2 -translate-x-1/2 glass-dark text-white text-xs font-bold px-3.5 py-1 rounded-full">
+      點擊畫面鎖定滑鼠視角（不鎖定也可按住拖曳轉視角）
+    </div>
+
+    <!-- 手機橫向專用雙手觸控介面（僅觸控裝置於遊戲中顯示，桌機完全隱藏） -->
+    <div id="mobile-controls" class="hidden fixed inset-0 pointer-events-none z-25">
+      <!-- 左手虛擬搖桿（推到底自動衝刺！） -->
+      <div id="touch-joy-zone" class="pointer-events-auto fixed bottom-5 left-5 w-28 h-28 rounded-full border-2 border-white/40 bg-slate-900/35 backdrop-blur-sm flex items-center justify-center shadow-xl" style="touch-action:none;">
+        <div id="touch-joy-knob" class="w-12 h-12 rounded-full bg-white/85 border-2 border-sky-300 shadow-lg pointer-events-none"></div>
+      </div>
+      <!-- 手機頂部右側精簡彈量顯示（搭配觸控按鈕） -->
+      <div class="fixed bottom-5 left-36 glass-dark rounded-xl px-2.5 py-1.5 text-white text-xs font-black flex items-center gap-1.5">
+        <span>⚪</span><span id="m-ammo-cur">5</span><span class="text-white/60">/ 5</span>
+      </div>
+      <!-- 右手動作按鈕群（丟球蓄力＋做雪球＋巨鵝冰彈＋跳／蹲滑／閃避／視角） -->
+      <div class="pointer-events-auto fixed bottom-4 right-4 flex items-end gap-2.5">
+        <div class="flex flex-col items-end gap-2">
+          <div class="flex items-center gap-2">
+            <button id="btn-m-view" class="touch-btn w-11 h-11 rounded-full text-[11px] font-black flex flex-col items-center justify-center leading-none">👁️<span class="text-[9px] mt-0.5">視角</span></button>
+            <button id="btn-m-dash" class="touch-btn w-11 h-11 rounded-full text-[11px] font-black flex flex-col items-center justify-center leading-none">💨<span class="text-[9px] mt-0.5">閃避</span></button>
+            <button id="btn-m-crouch" class="touch-btn w-11 h-11 rounded-full text-[11px] font-black flex flex-col items-center justify-center leading-none">⬇️<span class="text-[9px] mt-0.5">蹲滑</span></button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-m-pack" class="touch-btn w-14 h-14 rounded-2xl text-xs font-black flex flex-col items-center justify-center leading-tight">❄️<span class="text-[10px] text-sky-200">做雪球</span></button>
+            <button id="btn-m-goose" class="touch-btn w-14 h-14 rounded-2xl text-xs font-black flex flex-col items-center justify-center leading-tight border-amber-300/60">🦢<span class="text-[9px] text-amber-200" id="m-goose-cd">巨鵝</span></button>
+          </div>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+          <button id="btn-m-jump" class="touch-btn w-12 h-12 rounded-full text-xs font-black flex flex-col items-center justify-center leading-none">⬆️<span class="text-[9px] mt-0.5">跳</span></button>
+          <button id="btn-m-throw" class="touch-btn w-[72px] h-[72px] rounded-full !bg-sky-500/75 !border-white/75 text-white font-black flex flex-col items-center justify-center leading-tight shadow-2xl">
+            <span class="text-xl leading-none">⚪</span>
+            <span class="text-[10px] mt-0.5">丟/蓄力</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 手機直立提示遮罩（僅觸控裝置直拿時顯示，轉為橫向自動關閉） -->
+  <div id="rotate-overlay" class="hidden fixed inset-0 z-[70] bg-slate-900/90 backdrop-blur-md flex flex-col items-center justify-center text-white text-center px-6">
+    <div class="text-5xl mb-3 animate-bounce">📱🔄</div>
+    <h2 class="text-2xl font-black mb-1.5">請將手機轉為橫向遊玩</h2>
+    <p class="text-sm font-bold text-sky-200 max-w-xs">興大雪戰支援雙手橫向觸控操作（左手移動＋右手滑動轉視角與丟雪球）</p>
+  </div>
+
+  <!-- 選區起始畫面 -->
+  <div id="title-screen" class="fixed inset-0 z-30 flex flex-col items-center justify-between px-2 py-3 sm:px-4 sm:py-5 pointer-events-none">
+    <div class="text-center mt-1 sm:mt-3">
+      <h1 class="text-3xl sm:text-5xl font-black text-white drop-shadow-[0_4px_14px_rgba(15,45,95,0.6)] tracking-tight">
+        興大雪戰
+      </h1>
+      <div class="text-xs sm:text-sm font-black text-sky-100 tracking-[0.22em] drop-shadow mt-1.5">
+        NCHU CAMPUS SNOWFIGHT
+      </div>
+    </div>
+
+    <!-- 難度選擇＋空降開始按鈕置於起始畫面正中間 -->
+    <div class="flex-1 flex flex-col items-center justify-center gap-3.5 pointer-events-none">
+      <div id="diff-cards" class="pointer-events-auto glass-dark rounded-2xl p-1.5 flex items-center gap-1.5 shadow-xl"></div>
+      <button id="btn-start" class="btn-start-glass pointer-events-auto rounded-2xl px-12 py-4 text-white font-black text-xl sm:text-2xl tracking-wider transition">
+        即刻空降 中興湖!
+      </button>
+    </div>
+
+    <div class="w-full max-w-[98vw] xl:max-w-[1600px] pointer-events-auto flex flex-col items-center mb-0.5 sm:mb-1">
+      <!-- 24 顆精簡校園空降按鈕（寬螢幕擴展至兩側 2 排 × 12 欄，四字地名完整顯示不截斷！） -->
+      <div id="zone-cards" class="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-12 gap-1.5 w-full"></div>
+    </div>
+  </div>
+
+  <!-- M 鍵全校戰術大地圖 -->
+  <div id="fullmap-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[4px] flex items-center justify-center p-4">
+    <div class="glass-light rounded-3xl p-4 sm:p-5 max-w-2xl w-full flex flex-col items-center">
+      <div class="w-full flex items-center justify-between mb-2.5">
+        <div>
+          <h2 class="text-lg font-black text-slate-800 leading-tight">國立中興大學 · 即時全校戰術地圖</h2>
+          <p class="text-[11px] font-bold text-slate-500">依據真實校本部圖資建置（78 棟建築 · 中興湖 · 臺灣池 · 黑森林 · 運動園區）</p>
+        </div>
+        <button id="btn-close-fullmap" class="px-3 py-1 rounded-full bg-slate-800 text-white text-xs font-bold hover:bg-slate-700">關閉 (M)</button>
+      </div>
+      <canvas id="fullmap-canvas" width="640" height="580" class="w-full max-h-[68vh] object-contain rounded-2xl border-2 border-sky-200 bg-sky-50 shadow-inner"></canvas>
+      <div class="flex flex-wrap items-center justify-center gap-4 text-xs font-bold text-slate-700 mt-2.5">
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-white border-2 border-[#7c3aed] inline-block"></span> 你</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#7c3aed] inline-block"></span> 紫隊隊友</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#e11d48] inline-block"></span> 紅隊對手</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-[#fef0b8] border border-[#e6c86e] inline-block"></span> 學校建築</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-[#e2e6ea] border border-[#c5cbd3] inline-block"></span> 校外建築</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#f97316] border border-white inline-block"></span> 回溫站</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 暫停視窗 -->
+  <div id="pause-overlay" class="hidden fixed inset-0 z-40 bg-slate-900/35 backdrop-blur-[3px] flex items-center justify-center p-4">
+    <div class="glass-light rounded-3xl max-w-xs w-full p-6 text-center">
+      <h2 class="text-2xl font-black text-slate-800 mb-1">遊戲暫停</h2>
+      <p class="text-xs font-bold text-slate-500 mb-5">中興大學全校雪戰進行中</p>
+      <div class="flex flex-col gap-2.5">
+        <button id="btn-resume" class="rounded-2xl py-2.5 bg-[#7c3aed] text-white font-black hover:brightness-110 transition">繼續雪戰</button>
+        <button id="btn-bgm" class="rounded-2xl py-2.5 bg-slate-100 text-slate-700 font-bold border border-slate-200 hover:bg-white transition">背景配樂：開啟 🎵</button>
+        <label class="rounded-2xl py-2.5 bg-sky-50 text-sky-800 font-bold border border-sky-200 hover:bg-sky-100 transition cursor-pointer block">
+          📂 匯入自訂 MP3 / WAV 配樂
+          <input id="input-custom-bgm" type="file" accept="audio/*" class="hidden" />
+        </label>
+        <button id="btn-mute" class="rounded-2xl py-2.5 bg-slate-100 text-slate-700 font-bold border border-slate-200 hover:bg-white transition">遊戲音效：開啟 🔊</button>
+        <button id="btn-to-menu" class="rounded-2xl py-2.5 bg-slate-100 text-slate-700 font-bold border border-slate-200 hover:bg-white transition">返回選區畫面</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 戰績計分板 -->
+  <div id="scoreboard-overlay" class="hidden fixed inset-0 z-30 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4 pointer-events-none">
+    <div class="glass-dark rounded-3xl max-w-2xl w-full p-5 text-white shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <div class="text-lg font-black">8v8 全校雪戰即時戰績</div>
+        <div class="text-xs font-bold text-sky-200">先到 30 分獲勝</div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="scoreboard-body"></div>
+    </div>
+  </div>
+
+  <!-- 結算視窗 -->
+  <div id="result-overlay" class="hidden fixed inset-0 z-40 bg-slate-900/45 backdrop-blur-[4px] flex items-center justify-center p-4">
+    <div class="glass-light rounded-3xl max-w-xl w-full p-6 text-center">
+      <div id="res-badge" class="inline-block px-3 py-1 rounded-full text-xs font-black mb-2 bg-sky-100 text-sky-700">比賽結束</div>
+      <h2 id="res-title" class="text-3xl font-black text-slate-800 mb-1">紫隊勝利！</h2>
+      <div class="flex items-center justify-center gap-4 text-xl font-black mb-4">
+        <span class="text-[#7c3aed]">紫隊 <span id="res-blue">0</span></span>
+        <span class="text-slate-300">:</span>
+        <span class="text-[#e11d48]">紅隊 <span id="res-orange">0</span></span>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 text-left mb-5 max-h-60 overflow-y-auto" id="res-table"></div>
+      <div class="flex items-center justify-center gap-3">
+        <button id="btn-replay" class="rounded-2xl px-6 py-2.5 bg-[#7c3aed] text-white font-black hover:brightness-110 transition">再玩一局</button>
+        <button id="btn-res-menu" class="rounded-2xl px-6 py-2.5 bg-slate-100 text-slate-700 font-bold border border-slate-200 hover:bg-white transition">切換區域</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./game.js?v=20270101_1612"></script>
+</body>
+</html>

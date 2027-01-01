@@ -1,0 +1,5 @@
+tools/
+nchu-snowfight-standalone.html
+*.log
+.DS_Store
+Thumbs.db

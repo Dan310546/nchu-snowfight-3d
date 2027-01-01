@@ -6385,7 +6385,7 @@ function triggerThrowRelease() {
   const joyZone = document.getElementById('touch-joy-zone');
   const joyKnob = document.getElementById('touch-joy-knob');
   if (joyZone && joyKnob) {
-    const maxR = 42;
+    const maxR = 50;
     const updateJoy = (clientX, clientY) => {
       const rect = joyZone.getBoundingClientRect();
       const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;

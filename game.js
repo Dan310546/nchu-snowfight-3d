@@ -6275,7 +6275,7 @@ document.addEventListener('pointerlockchange', () => {
 });
 
 function safeRequestPointerLock() {
-  if (isTouchDevice) return;
+  if (touchUiActive) return;
   try {
     const res = canvas.requestPointerLock?.();
     if (res && typeof res.catch === 'function') res.catch(() => {});
@@ -6283,20 +6283,32 @@ function safeRequestPointerLock() {
 }
 
 // =========================================================================
-// 9b. 手機橫向觸控操作引擎（虛擬搖桿＋右側滑動轉視角＋7 顆戰術觸控按鍵＋直拿橫轉提示！）
+// 9b. 手機橫向觸控操作引擎（嚴格僅限純觸控手機／平板啟用，絕不誤判觸控螢幕 Windows 電腦！）
 // =========================================================================
-const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+const isMobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+const isPhoneOrTablet = Boolean(
+  isMobileUA || (window.matchMedia?.('(hover: none) and (pointer: coarse)').matches && Math.min(window.innerWidth, window.innerHeight) <= 900)
+);
+let touchUiActive = isPhoneOrTablet;
 let touchJoyX = 0, touchJoyY = 0, touchJoySprint = false, touchPackHeld = false;
 let joyTouchId = null, lookTouchId = null, lookLastX = 0, lookLastY = 0;
 
 function updateMobileOrientation() {
+  document.body.classList.toggle('mobile-mode', touchUiActive);
   const rotEl = document.getElementById('rotate-overlay');
-  if (rotEl) rotEl.classList.toggle('hidden', !(isTouchDevice && window.innerHeight > window.innerWidth));
+  if (rotEl) rotEl.classList.toggle('hidden', !(touchUiActive && window.innerHeight > window.innerWidth));
   const mc = document.getElementById('mobile-controls');
-  if (mc) mc.classList.toggle('hidden', !(isTouchDevice && gameState === 'playing' && !fullMapOpen));
+  if (mc) mc.classList.toggle('hidden', !(touchUiActive && gameState === 'playing' && !fullMapOpen));
 }
 window.addEventListener('resize', updateMobileOrientation);
 window.addEventListener('orientationchange', updateMobileOrientation);
+// 一旦偵測到滑鼠或鍵盤操作，立即確保切回純電腦鍵鼠模式，徹底避免干擾電腦版！
+window.addEventListener('keydown', () => {
+  if (touchUiActive && !isMobileUA) { touchUiActive = false; updateMobileOrientation(); }
+}, { passive: true });
+window.addEventListener('mousedown', () => {
+  if (touchUiActive && !isMobileUA) { touchUiActive = false; updateMobileOrientation(); }
+}, { passive: true });
 updateMobileOrientation();
 
 function triggerGiantGooseThrow() {
@@ -6712,7 +6724,7 @@ function startMatch() {
   document.getElementById('hud').classList.remove('hidden');
   document.getElementById('crosshair').classList.remove('hidden');
   document.getElementById('kill-feed').classList.remove('hidden');
-  document.getElementById('lock-hint').classList.toggle('hidden', isTouchDevice);
+  document.getElementById('lock-hint').classList.toggle('hidden', touchUiActive);
   updateMobileOrientation();
   camera.up.set(0, 1, 0);
   camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');

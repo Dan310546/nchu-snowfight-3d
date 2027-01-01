@@ -251,9 +251,7 @@
       <span><span class="key-cap">左鍵</span> 丟·蓄力</span>
       <span><span class="key-cap">右鍵</span> 瞄準</span>
       <span><span class="key-cap">Space</span> 跳</span>
-      <span><span class="key-cap">C</span> 滑鏟</span>
-      <span><span class="key-cap">Q</span> 閃避</span>
-      <span><span class="key-cap">V</span> 視角</span>
+      <span><span class="key-cap">Z</span> 蹲下</span>
       <span><span class="key-cap">M</span> 地圖</span>
       <span><span class="key-cap">Tab</span> 分數</span>
     </div>
@@ -298,13 +296,11 @@
       <div class="fixed bottom-5 left-36 glass-dark rounded-xl px-2.5 py-1.5 text-white text-xs font-black flex items-center gap-1.5">
         <span>⚪</span><span id="m-ammo-cur">5</span><span class="text-white/60">/ 5</span>
       </div>
-      <!-- 右手動作按鈕群（丟球蓄力＋做雪球＋巨鵝冰彈＋跳／蹲滑／閃避／視角） -->
+      <!-- 右手動作按鈕群（丟球蓄力＋做雪球＋巨鵝冰彈＋跳／蹲下） -->
       <div class="pointer-events-auto fixed bottom-4 right-4 flex items-end gap-2.5">
         <div class="flex flex-col items-end gap-2">
           <div class="flex items-center gap-2">
-            <button id="btn-m-view" class="touch-btn w-11 h-11 rounded-full text-[11px] font-black flex flex-col items-center justify-center leading-none">👁️<span class="text-[9px] mt-0.5">視角</span></button>
-            <button id="btn-m-dash" class="touch-btn w-11 h-11 rounded-full text-[11px] font-black flex flex-col items-center justify-center leading-none">💨<span class="text-[9px] mt-0.5">閃避</span></button>
-            <button id="btn-m-crouch" class="touch-btn w-11 h-11 rounded-full text-[11px] font-black flex flex-col items-center justify-center leading-none">⬇️<span class="text-[9px] mt-0.5">蹲滑</span></button>
+            <button id="btn-m-crouch" class="touch-btn w-12 h-11 rounded-full text-[11px] font-black flex flex-col items-center justify-center leading-none">⬇️<span class="text-[9px] mt-0.5">蹲下</span></button>
           </div>
           <div class="flex items-center gap-2">
             <button id="btn-m-goose" class="touch-btn w-14 h-14 rounded-2xl text-xs font-black flex flex-col items-center justify-center leading-tight border-amber-300/60">🦢<span class="text-[9px] text-amber-200" id="m-goose-cd">巨鵝</span></button>
@@ -423,6 +419,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=20270101_1646"></script>
+  <script type="module" src="./game.js?v=20270101_1649"></script>
 </body>
 </html>

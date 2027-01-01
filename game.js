@@ -6474,23 +6474,8 @@ function triggerThrowRelease() {
     }
   });
   bindHold('btn-m-crouch', () => {
-    if (gameState !== 'playing' || fullMapOpen || !player.onGround || player.slideTimer > 0 || !player.alive) return;
-    if (touchJoySprint && player.stamina >= 14) {
-      player.stamina -= 14; player.slideTimer = 0.62; player.isCrouching = false; sfx.playSlide();
-    } else {
-      player.isCrouching = !player.isCrouching;
-    }
-  });
-  bindHold('btn-m-dash', () => {
-    if (gameState === 'playing' && !fullMapOpen && player.stamina >= 25 && player.dashTimer <= 0 && player.alive) {
-      player.stamina -= 25; player.dashTimer = 0.24; sfx.playDash();
-    }
-  });
-  bindHold('btn-m-view', () => {
-    if (gameState !== 'playing' || fullMapOpen) return;
-    isThirdPerson = !isThirdPerson;
-    player.mesh.visible = isThirdPerson && player.alive;
-    fpHands.visible = !isThirdPerson;
+    if (gameState !== 'playing' || fullMapOpen || !player.onGround || !player.alive) return;
+    player.isCrouching = !player.isCrouching;
   });
 })();
 
@@ -6583,36 +6568,11 @@ window.addEventListener('keydown', (e) => {
     else togglePause();
   } else if (fullMapOpen) {
     return;
-  } else if (e.code === 'KeyV') {
-    isThirdPerson = !isThirdPerson;
-    player.mesh.visible = isThirdPerson && player.alive;
-    fpHands.visible = !isThirdPerson;
   } else if (e.code === 'KeyG' && duckCooldown <= 0 && player.alive) {
-    duckCooldown = DUCK_CD_MAX;
-    const dir = new THREE.Vector3();
-    camera.getWorldDirection(dir);
-    dir.y += 0.14; dir.normalize();
-    fireSnowball(player, dir, 31, 76, true);
-    player.throwAnim = 1.0;
-    fpThrowAnim = 1.0;
-    fpTwoHandAnim = 1.0;
-    sfx.playGooseHonk();
-  } else if (e.code === 'KeyQ' && player.stamina >= 25 && player.dashTimer <= 0 && player.alive) {
-    player.stamina -= 25;
-    player.dashTimer = 0.24;
-    sfx.playDash();
-  } else if (e.code === 'KeyC' && player.onGround && player.slideTimer <= 0 && player.alive) {
-    const isMoving = keys['KeyW'] || keys['KeyS'] || keys['KeyA'] || keys['KeyD'];
-    if (keys['ShiftLeft'] && isMoving && player.stamina >= 14) {
-      // 衝刺中按 C：觸發雪地滑鏟！
-      player.stamina -= 14;
-      player.slideTimer = 0.62;
-      player.isCrouching = false;
-      sfx.playSlide();
-    } else {
-      // 站立或步行中按 C：切換蹲下／起立（可躲在分隔島灌木、雪堡與腳踏車後躲避雪球！）
-      player.isCrouching = !player.isCrouching;
-    }
+    triggerGiantGooseThrow();
+  } else if (e.code === 'KeyZ' && player.onGround && player.alive) {
+    // 按 Z 切換蹲下／起立（可躲在分隔島灌木、雪堡、車輛與腳踏車後躲避雪球！）
+    player.isCrouching = !player.isCrouching;
   } else if (e.code === 'Space' && player.onGround && player.alive) {
     player.isCrouching = false;
     player.vel.y = 8.0;

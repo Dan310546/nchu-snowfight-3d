@@ -34,17 +34,52 @@
     }
     .touch-btn {
       touch-action: none;
-      background: rgba(15, 23, 42, 0.56);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1.5px solid rgba(255, 255, 255, 0.34);
-      color: #ffffff;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);
+      background: rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 2px solid rgba(255, 255, 255, 0.42);
+      color: rgba(255, 255, 255, 0.94);
+      text-shadow: 0 1px 4px rgba(15, 23, 42, 0.75);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
       transition: transform 0.08s ease, background 0.1s ease;
     }
     .touch-btn:active, .touch-btn.active {
       transform: scale(0.92);
+      background: rgba(56, 189, 248, 0.50);
+    }
+    /* 手機橫向大尺寸半透明觸控元件（方向圈至少達螢幕短邊一半以上） */
+    #touch-joy-zone {
+      width: clamp(195px, 56dvh, 270px);
+      height: clamp(195px, 56dvh, 270px);
+      background: rgba(255, 255, 255, 0.10);
+      border: 2.5px solid rgba(255, 255, 255, 0.36);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      box-shadow: inset 0 0 28px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(15, 23, 42, 0.18);
+    }
+    #touch-joy-knob {
+      width: 34%;
+      height: 34%;
+      background: rgba(255, 255, 255, 0.52);
+      border: 2.5px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.24);
+    }
+    #btn-m-throw {
+      width: clamp(112px, 31dvh, 148px);
+      height: clamp(112px, 31dvh, 148px);
+      background: rgba(56, 189, 248, 0.36);
+      border: 2.5px solid rgba(255, 255, 255, 0.58);
+    }
+    #btn-m-throw:active, #btn-m-throw.active {
       background: rgba(56, 189, 248, 0.62);
+    }
+    #btn-m-goose, #btn-m-pack {
+      width: clamp(88px, 24dvh, 116px);
+      height: clamp(88px, 24dvh, 116px);
+    }
+    #btn-m-jump, #btn-m-crouch {
+      width: clamp(80px, 22dvh, 104px);
+      height: clamp(80px, 22dvh, 104px);
     }
     /* 手機橫向模式：無條件隱藏電腦版右下角技能列、將保暖體力條移至左上，徹底零重疊！ */
     body.mobile-mode #hud-desktop-skills { display: none !important; }
@@ -293,32 +328,32 @@
       點擊畫面鎖定滑鼠視角（不鎖定也可按住拖曳轉視角）
     </div>
 
-    <!-- 手機橫向專用雙手觸控介面（放大好按的拇指尺寸；僅行動裝置遊戲中顯示，與電腦版按鍵完全隔離！） -->
+    <!-- 手機橫向專用雙手觸控介面（大型半透明方向圈＋超大拇指按鍵；僅行動裝置遊戲中顯示，與電腦版完全隔離！） -->
     <div id="mobile-controls" class="hidden fixed inset-0 pointer-events-none z-25">
-      <!-- 左手大型虛擬搖桿（136px，推到底自動衝刺！） -->
-      <div id="touch-joy-zone" class="pointer-events-auto fixed bottom-5 left-5 w-[136px] h-[136px] rounded-full border-2 border-white/45 bg-slate-900/38 backdrop-blur-sm flex items-center justify-center shadow-xl" style="touch-action:none;">
-        <div id="touch-joy-knob" class="w-14 h-14 rounded-full bg-white/88 border-2 border-sky-300 shadow-lg pointer-events-none"></div>
+      <!-- 左手超大型透明方向圈（>= 螢幕短邊一半，推到底自動衝刺！） -->
+      <div id="touch-joy-zone" class="pointer-events-auto fixed bottom-3 left-3 rounded-full flex items-center justify-center" style="touch-action:none;">
+        <div id="touch-joy-knob" class="rounded-full pointer-events-none"></div>
       </div>
-      <!-- 手機精簡雪球彈量顯示 -->
-      <div class="fixed bottom-6 left-[168px] glass-dark rounded-2xl px-3.5 py-2 text-white text-sm font-black flex items-center gap-1.5 shadow-lg">
-        <span class="text-base">⚪</span><span id="m-ammo-cur">5</span><span class="text-white/60 text-xs">/ 5</span>
+      <!-- 手機精簡雪球彈量顯示（置於左上體力條正下方，絕不與超大搖桿重疊） -->
+      <div class="fixed top-[6.6rem] left-3 rounded-2xl px-3.5 py-1.5 bg-slate-900/35 backdrop-blur-sm border border-white/30 text-white text-sm font-black flex items-center gap-1.5 shadow-md">
+        <span class="text-base">⚪</span><span id="m-ammo-cur">5</span><span class="text-white/70 text-xs">/ 5</span>
       </div>
-      <!-- 右手大型動作按鈕群（丟球蓄力＋做雪球＋巨鵝冰彈＋跳／蹲下） -->
-      <div class="pointer-events-auto fixed bottom-5 right-5 flex items-end gap-3">
-        <div class="flex flex-col items-end gap-2.5">
-          <div class="flex items-center gap-2.5">
-            <button id="btn-m-crouch" class="touch-btn w-16 h-16 rounded-full text-lg font-black flex flex-col items-center justify-center leading-none">⬇️<span class="text-[11px] mt-1">蹲下</span></button>
+      <!-- 右手超大型半透明動作按鈕群（丟球蓄力＋做雪球＋巨鵝冰彈＋跳／蹲下） -->
+      <div class="pointer-events-auto fixed bottom-3 right-3 flex items-end gap-3">
+        <div class="flex flex-col items-end gap-3">
+          <div class="flex items-center gap-3">
+            <button id="btn-m-crouch" class="touch-btn rounded-full text-2xl font-black flex flex-col items-center justify-center leading-none">⬇️<span class="text-xs mt-1">蹲下</span></button>
           </div>
-          <div class="flex items-center gap-2.5">
-            <button id="btn-m-goose" class="touch-btn w-[72px] h-[72px] rounded-2xl text-xl font-black flex flex-col items-center justify-center leading-tight border-amber-300/70">🦢<span class="text-[11px] text-amber-200 mt-0.5" id="m-goose-cd">巨鵝</span></button>
-            <button id="btn-m-pack" class="touch-btn w-[72px] h-[72px] rounded-2xl text-xl font-black flex flex-col items-center justify-center leading-tight">❄️<span class="text-[11px] text-sky-200 mt-0.5">做雪球</span></button>
+          <div class="flex items-center gap-3">
+            <button id="btn-m-goose" class="touch-btn rounded-3xl text-3xl font-black flex flex-col items-center justify-center leading-tight border-amber-300/60">🦢<span class="text-xs text-amber-200 mt-1" id="m-goose-cd">巨鵝</span></button>
+            <button id="btn-m-pack" class="touch-btn rounded-3xl text-3xl font-black flex flex-col items-center justify-center leading-tight">❄️<span class="text-xs text-sky-200 mt-1">做雪球</span></button>
           </div>
         </div>
-        <div class="flex flex-col items-center gap-2.5">
-          <button id="btn-m-jump" class="touch-btn w-16 h-16 rounded-full text-lg font-black flex flex-col items-center justify-center leading-none">⬆️<span class="text-[11px] mt-1">跳</span></button>
-          <button id="btn-m-throw" class="touch-btn w-[92px] h-[92px] rounded-full !bg-sky-500/80 !border-2 !border-white/80 text-white font-black flex flex-col items-center justify-center leading-tight shadow-2xl">
-            <span class="text-2xl leading-none">⚪</span>
-            <span class="text-xs mt-1">丟/蓄力</span>
+        <div class="flex flex-col items-center gap-3">
+          <button id="btn-m-jump" class="touch-btn rounded-full text-2xl font-black flex flex-col items-center justify-center leading-none">⬆️<span class="text-xs mt-1">跳</span></button>
+          <button id="btn-m-throw" class="touch-btn rounded-full text-white font-black flex flex-col items-center justify-center leading-tight shadow-xl">
+            <span class="text-3xl leading-none">⚪</span>
+            <span class="text-sm mt-1">丟/蓄力</span>
           </button>
         </div>
       </div>
@@ -426,6 +461,6 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=20270101_1653"></script>
+  <script type="module" src="./game.js?v=20270101_1658"></script>
 </body>
 </html>

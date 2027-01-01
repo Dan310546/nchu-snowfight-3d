@@ -6385,17 +6385,18 @@ function triggerThrowRelease() {
   const joyZone = document.getElementById('touch-joy-zone');
   const joyKnob = document.getElementById('touch-joy-knob');
   if (joyZone && joyKnob) {
-    const maxR = 50;
     const updateJoy = (clientX, clientY) => {
       const rect = joyZone.getBoundingClientRect();
+      const maxR = Math.max(48, rect.width * 0.36);
+      const deadZone = Math.max(8, maxR * 0.12);
       const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
       let dx = clientX - cx, dy = clientY - cy;
       const dist = Math.hypot(dx, dy);
       if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
       joyKnob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
-      touchJoyX = dist > 6 ? dx / maxR : 0;
-      touchJoyY = dist > 6 ? dy / maxR : 0;
-      touchJoySprint = dist > maxR * 0.82;
+      touchJoyX = dist > deadZone ? dx / maxR : 0;
+      touchJoyY = dist > deadZone ? dy / maxR : 0;
+      touchJoySprint = dist > maxR * 0.78;
     };
     const resetJoy = () => {
       joyTouchId = null; touchJoyX = 0; touchJoyY = 0; touchJoySprint = false;

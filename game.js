@@ -1975,20 +1975,20 @@ function buildCampusBuildings() {
   riverMesh.position.y = 0.08;
   worldGroup.add(riverMesh);
 
-  // 西北與北側綠川溪流（依大門口學府路東西雙向街景與西北角頂橋福德宮地圖：沿西側興大路外緣北流，於西北角繞經頂橋福德宮後方轉向正東，橫貫大門口北側直抵正義街！）
+  // 西北與北側綠川溪流（依 Google Maps 實景：南段過忠明南路後明顯向西繞過興大路西側民宅；北段過學府路橋後，於行人天橋處 x≈45 立刻北轉！）
   const greenRiverPoly = [
-    [-218, 250], [-212, 120], [-212, -135], [-202, -176], [-174, -206], [-116, -209], [-98, -200], [365, -200],
-    [365, -190], [-98, -190], [-116, -199], [-168, -196], [-192, -170], [-202, -132], [-202, 120], [-208, 250]
+    [-234, 325], [-238, 255], [-236, 185], [-222, 146], [-212, 128], [-212, -135], [-202, -176], [-174, -206], [-116, -209], [-98, -200], [28, -200], [44, -216], [52, -268],
+    [62, -268], [54, -210], [36, -190], [-98, -190], [-116, -199], [-168, -196], [-192, -170], [-202, -132], [-202, 128], [-212, 148], [-226, 188], [-228, 255], [-224, 325]
   ];
   const greenRiverMesh = new THREE.Mesh(new THREE.ShapeGeometry(makeXZShape(greenRiverPoly)), riverMat);
   greenRiverMesh.rotation.x = -Math.PI / 2;
   greenRiverMesh.position.y = 0.08;
   worldGroup.add(greenRiverMesh);
 
-  // 北側綠川兩岸水泥護岸＋深色河濱欄杆（對齊校門口學府路軸線 x=-7.6 與西北角頂橋 x=-126.0，預留跨河橋開口！）
+  // 北側綠川兩岸水泥護岸＋深色河濱欄杆（對齊學府路橋 x=-7.6，並於天橋北轉處 x=34 止步！）
   const matCanalBank = new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.85 });
   const matCanalRail = new THREE.MeshStandardMaterial({ color: '#272c35', roughness: 0.50, metalness: 0.55 });
-  [[-98, -16.0], [0.8, 240]].forEach(([xA, xB]) => {
+  [[-98, -16.0], [0.8, 34.0]].forEach(([xA, xB]) => {
     const len = xB - xA, midX = (xA + xB) / 2;
     [-189.6, -200.4].forEach(bz => {
       const bank = new THREE.Mesh(new THREE.BoxGeometry(len, 0.32, 0.75), matCanalBank);
@@ -2759,11 +2759,11 @@ function buildCampusRoads() {
   jishanTag.position.set(-208, 8.5, 314); worldGroup.add(jishanTag);
 
   const swDistrictSpecs = [
-    // 興大路西側民宅與商街（x∈[-212, -201]，北端 z=145.5..157.5 為西南角萊爾富、z=185.5 為 7-11 頂橋門市；東側完整歸還男宿 5 棟仁義禮智信齋！）
-    { x: -206.5, z: 170, w: 10, d: 22, h: 12, rot: 0,    col: '#e1d5c5' },
-    { x: -206.5, z: 208, w: 10, d: 34, h: 12, rot: 0,    col: '#d9d0c6' },
-    { x: -206.5, z: 248, w: 10, d: 32, h: 11, rot: 0,    col: '#e2d2be' },
-    { x: -206.5, z: 277, w: 10, d: 14, h: 10, rot: 0,    col: '#c95c48', templeRoof: true, label: '順鳳宮', tagCol: '#f59e0b' }
+    // 興大路南段西側（男宿對面）民宅與商街：東移至 x=-202.0（東牆 -197.0 緊貼縮減後的單黃線興大路西緣 -196.0！），後方由綠川向西繞開！
+    { x: -202.0, z: 170, w: 10, d: 22, h: 12, rot: 0,    col: '#e1d5c5' },
+    { x: -202.0, z: 208, w: 10, d: 34, h: 12, rot: 0,    col: '#d9d0c6' },
+    { x: -202.0, z: 248, w: 10, d: 32, h: 11, rot: 0,    col: '#e2d2be' },
+    { x: -202.0, z: 277, w: 10, d: 14, h: 10, rot: 0,    col: '#c95c48', templeRoof: true, label: '順鳳宮', tagCol: '#f59e0b' }
   ];
   window.__swDistrictSpecs = swDistrictSpecs;
   // 升級校外街區建築高精細 PBR 貼圖（256px 磁磚外牆＋深陷反光玻璃窗＋陽台陰影＋冷氣室外機＋微暖室內燈＋專屬 Roughness/Bump 圖層！）
@@ -4172,9 +4172,9 @@ function buildCampusRoads() {
 
   // === 興大路 × 忠明南路路口實景地標：西南側「萊爾富 Hi-Life」＋東南側「積善」木格柵牌子與腳踏車停車場！ ===
   (function buildZhongmingCornerLandmarks() {
-    // 1) 西南側（-209.5, 151.5）：三層樓轉角街屋＋一樓「萊爾富 Hi-Life」（粉紅／白／藍三色環繞招牌＋明亮玻璃落地窗＋橘色防撞桿！）
+    // 1) 西南側（-205.2, 151.5，東移貼齊縮減後的興大路西緣！）：三層樓轉角街屋＋一樓「萊爾富 Hi-Life」
     const hlGrp = new THREE.Group();
-    hlGrp.position.set(-209.5, 0, 151.5);
+    hlGrp.position.set(-205.2, 0, 151.5);
     const matHlWall  = new THREE.MeshStandardMaterial({ color: '#c8bfa8', roughness: 0.84 });
     const matHlPink  = new THREE.MeshStandardMaterial({ color: '#e11d48', roughness: 0.38 });
     const matHlWhite = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.42 });
@@ -4215,9 +4215,9 @@ function buildCampusRoads() {
       bol.position.set(bx, 0.39, bz); hlGrp.add(bol);
     });
     worldGroup.add(hlGrp);
-    boxColliders.push({ minX: -217.5, maxX: -201.5, minZ: 145.5, maxZ: 157.5, maxY: 11.0 });
+    boxColliders.push({ minX: -213.2, maxX: -197.2, minZ: 145.5, maxZ: 157.5, maxY: 11.0 });
     const hlTag = makeBuildingTagSprite('萊爾富 Hi-Life', '#f59e0b', 0.82);
-    hlTag.position.set(-209.5, 13.6, 151.5); worldGroup.add(hlTag);
+    hlTag.position.set(-205.2, 13.6, 151.5); worldGroup.add(hlTag);
 
     // 2) 東南側（-180.5, 146.2）：「積善」深色橫向木格柵牆＋暖金木匾＋紅磚開花灌木花台＋黃黑斜紋轉角島！
     const jsGrp = new THREE.Group();
@@ -4291,9 +4291,9 @@ function buildCampusRoads() {
     const jsBikeTag = makeBuildingTagSprite('積善 · 腳踏車停車場', '#34d399', 0.78);
     jsBikeTag.position.set(-163.0, 5.2, 147.2); worldGroup.add(jsBikeTag);
 
-    // 4) 男宿義齋（z≈182.5）興大路西側對面「7-ELEVEN 頂橋門市」（經典橘／綠／紅三色招牌＋明亮落地窗＋取暖回溫點！）
+    // 4) 男宿義齋（z≈182.5）興大路西側對面「7-ELEVEN 頂橋門市」（東移至 x=-202.0 貼齊馬路西緣 -196.0！）
     const sevGrp = new THREE.Group();
-    sevGrp.position.set(-206.5, 0, 185.5);
+    sevGrp.position.set(-202.0, 0, 185.5);
     const sevBody = new THREE.Mesh(new THREE.BoxGeometry(10.0, 11.2, 9.6), matHlWall);
     sevBody.position.y = 5.6; sevBody.castShadow = true; sevBody.receiveShadow = true; sevGrp.add(sevBody);
     const sevRoof = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.35, 10.0), matSnow);
@@ -4316,9 +4316,9 @@ function buildCampusRoads() {
     sevSign.rotation.y = Math.PI / 2;
     sevSign.position.set(5.24, 3.58, 0); sevGrp.add(sevSign);
     worldGroup.add(sevGrp);
-    boxColliders.push({ minX: -211.6, maxX: -201.4, minZ: 180.6, maxZ: 190.4, maxY: 11.5 });
+    boxColliders.push({ minX: -207.1, maxX: -196.9, minZ: 180.6, maxZ: 190.4, maxY: 11.5 });
     const sevTag = makeBuildingTagSprite('7-11 頂橋門市', '#f59e0b', 0.80);
-    sevTag.position.set(-206.5, 13.8, 185.5); worldGroup.add(sevTag);
+    sevTag.position.set(-202.0, 13.8, 185.5); worldGroup.add(sevTag);
   })();
 }
 
@@ -5439,7 +5439,7 @@ function addOuterAvenueTree(x, z, scale, mode = 'xingda', minDist = 5.4) {
   if (x >= 112 && x <= 156 && z >= -168.8 && z <= -152.5) return false; // 避開公有機車停車場西半內縮區！
   if (x >= 156 && x <= 207 && z >= -166.2 && z <= -162.0) return false; // 避開百公尺路邊單排機車格！
   if (x >= -138 && x <= 208 && z >= -159.3 && z <= -156.3) return false; // 留出北側自行車道／林蔭步道中央淨空，讓路樹立於步道兩側！
-  if (z > -200.8 && z < -189.2 && x > -110 && x < 248) return;  // 避開北側綠川溪流水面
+  if (z > -200.8 && z < -189.2 && x > -110 && x < 42) return;   // 避開北側綠川溪流水面（天橋 x≈45 處即北轉！）
   if (z > -210.0 && z < -197.5 && x > -174 && x <= -110) return; // 避開西北角綠川溪流水面
   if (x > -133.0 && x < -119.0 && z < -180.0 && z > -229.0) return; // 避開西北角頂橋與引道車道
   if (x > -154.0 && x < -130.5 && z > -197.5 && z < -182.2) return; // 避開頂橋福德宮與廟埕廣場
@@ -6892,10 +6892,10 @@ function drawPolyOnCtx(ctx, pts, fill, stroke = null) {
     else drawPolyOnCtx(bmCtx, ct.pts, '#a8dfb8', '#78c28e');
   }
 
-  // 校外溪流（Google Maps 淡天藍水系：北／西綠川 ＋ 南側舊旱溪）
+  // 校外溪流（Google Maps 淡天藍水系：北段綠川於行人天橋 x≈45 處北轉；南段過忠明南路後明顯向西繞過民宅；南側舊旱溪！）
   drawPolyOnCtx(bmCtx, [
-    [-218, 250], [-212, 120], [-212, -135], [-202, -176], [-174, -206], [-116, -209], [-98, -200], [420, -200],
-    [420, -190], [-98, -190], [-116, -199], [-168, -196], [-192, -170], [-202, -132], [-202, 120], [-208, 250]
+    [-234, 325], [-238, 255], [-236, 185], [-222, 146], [-212, 128], [-212, -135], [-202, -176], [-174, -206], [-116, -209], [-98, -200], [28, -200], [44, -216], [52, -268],
+    [62, -268], [54, -210], [36, -190], [-98, -190], [-116, -199], [-168, -196], [-192, -170], [-202, -132], [-202, 128], [-212, 148], [-226, 188], [-228, 255], [-224, 325]
   ], '#aadaff', '#8ac5f5');
   drawPolyOnCtx(bmCtx, [
     [-225, 342], [-178, 330], [-145, 315], [-100, 290], [-69, 275], [-22, 263],

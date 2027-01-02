@@ -157,8 +157,8 @@ const ZONES = [
     icon: '⚙️', bg: '#334155'
   },
   {
-    id: 'vet', name: '獸醫醫院', desc: '獸醫教學醫院正門',
-    spawn: { x: 210.8, z: 166.8, yaw: 0 },
+    id: 'vet', name: '獸醫醫院', desc: '國光路獸醫教學醫院正門',
+    spawn: { x: 221.2, z: 184.4, yaw: Math.PI / 2 },
     orbit: { cx: 205, cz: 184, r: 48, h: 24 },
     icon: '🐾', bg: '#0f766e'
   }
@@ -1286,10 +1286,10 @@ function buildCampusBuildings() {
     m.scale.set(1.03, 1.0, 1.02);
     worldGroup.add(m);
   });
-  // 全新「國立中興大學獸醫教學醫院」現代建築（逆時針旋轉 90°：正面朝北 -Z，暖棕金圓弧 1-2F 基座＋3F 懸挑深灰圓弧露台白柱＋8F 白灰幾何主塔與頂樓白色大框架！）
+  // 全新「國立中興大學獸醫教學醫院」現代建築（正面朝東 +X 面向國光路：暖棕金圓弧 1-2F 基座＋3F 懸挑深灰圓弧露台白柱＋8F 白灰幾何主塔與頂樓白色大框架！）
   const vetGrp = new THREE.Group();
   vetGrp.position.set(204.6, 0, 184.4);
-  vetGrp.rotation.y = Math.PI / 2;
+  vetGrp.rotation.y = 0;
   worldGroup.add(vetGrp);
   loadBlenderModel('./models/vet_hospital.glb?v=new_east', (m) => {
     m.position.set(0, 0, 0);
